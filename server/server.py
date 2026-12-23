@@ -4,7 +4,7 @@ Holt die App aus dem Repo MitKIprogrammieren/raumwerk (Ordner app/), prüft alle
 neuen Stand und speichert Projekte unter /daten/projekte. Ohne Internet läuft der letzte Stand weiter.
 Nur Standardbibliothek, keine weiteren Pakete nötig.
 """
-import gzip, hashlib, io, json, os, re, shutil, tarfile, threading, time, urllib.parse, urllib.request
+import gzip, hashlib, io, json, os, re, shutil, sys, tarfile, threading, time, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REPO = os.environ.get("REPO", "MitKIprogrammieren/raumwerk")
@@ -252,6 +252,15 @@ class H(BaseHTTPRequestHandler):
         self.senden(200, {"ok": True})
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # Der Browser hat die Verbindung einfach geschlossen (Tab zu, Startseite prüft nur kurz): kein Fehler
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            super().handle_error(request, client_address)
+
+
 if __name__ == "__main__":
     for o in (STAENDE, PROJEKTE, FORMEN, PAPIERKORB, VERLAUF):
         os.makedirs(o, exist_ok=True)
@@ -261,4 +270,4 @@ if __name__ == "__main__":
         letzter_stand()
         threading.Thread(target=schleife, daemon=True).start()
     print(f"Raumwerk läuft auf Port {PORT}", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    Server(("0.0.0.0", PORT), H).serve_forever()

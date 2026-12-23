@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Selbsttest für Raumwerk – vor jedem Hochladen laufen lassen:  python3 tools/selbsttest.py"""
-import gzip, json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import gzip, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.error, urllib.request
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEHLER = []
 
@@ -51,7 +51,7 @@ def server():
     port = s.getsockname()[1]
     s.close()
     daten = tempfile.mkdtemp()
-    p = subprocess.Popen([sys.executable, "-B", f"{REPO}/server/server.py"], env={**os.environ, "PORT": str(port), "DATEN": daten, "QUELLE": REPO}, stdout=subprocess.DEVNULL)
+    p = subprocess.Popen([sys.executable, "-B", f"{REPO}/server/server.py"], env={**os.environ, "PORT": str(port), "DATEN": daten, "QUELLE": REPO}, stdout=subprocess.DEVNULL, stderr=open(f"{daten}-fehler.txt", "w"))
     B = f"http://127.0.0.1:{port}"
     try:
         for _ in range(50):
@@ -81,10 +81,21 @@ def server():
         pruefe("Löschen legt in den Papierkorb", anfrage(B, "GET", "/api/projekte/abc123")[0] == 404 and len(os.listdir(f"{daten}/papierkorb")) == 1)
         g = json.loads(anfrage(B, "GET", "/gesund")[1])
         pruefe("Gesundheitsprüfung", g["ok"] is True and g["projekte"] == 0, g)
+        for roh in (b"", b"GET /gesund HTTP/1.1\r\nHost: x\r\n\r\n"):  # wie ein Browser, der mitten drin auflegt
+            v = socket.create_connection(("127.0.0.1", port))
+            v.sendall(roh)
+            if roh:
+                v.recv(9)
+            v.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            v.close()
+        time.sleep(0.4)
+        t = open(f"{daten}-fehler.txt", encoding="utf-8").read()
+        pruefe("Abgebrochene Verbindungen sind kein Fehler", not t, t[-200:])
     finally:
         p.terminate()
         p.wait()
         shutil.rmtree(daten, ignore_errors=True)
+        os.remove(f"{daten}-fehler.txt")
     # Laden eines neuen Stands aus einem Archiv, wie es von GitHub kommt
     import importlib.util, io, tarfile
     sys.dont_write_bytecode = True
