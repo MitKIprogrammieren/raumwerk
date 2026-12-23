@@ -79,6 +79,7 @@ button:active:not(:disabled){transform:scale(.97)}#w3d button:active{transform:n
 /* Niedrige Fenster am Rechner */
 @media(min-width:900px) and (max-height:760px){.w{height:45px;gap:2px;border-radius:14px}.w svg.sl{width:22px;height:22px}}
 @media(min-width:900px) and (max-height:660px){.w{height:40px;gap:1px;font-size:10.5px;border-radius:13px}.w svg.sl{width:20px;height:20px}#sicht button{height:38px}}
+@media(min-width:900px) and (max-height:500px){#zahlen{right:calc(var(--rechts) + 72px);bottom:18px}}
 @media(min-width:900px) and (max-width:1180px){#stand{display:none}}
 /* Handy und schmales Tablet: Bild randlos, Leiste schwebt unten wie in SchichtLohn */
 @media(max-width:899px){:root{--kopf:58px;--rechts:0px}#buehne{inset:var(--kopf) 0 0;border-radius:0;box-shadow:none;--oben:var(--bg);--unten:light-dark(#e3e5ea,#161618)}
