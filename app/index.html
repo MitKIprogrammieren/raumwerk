@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Raumwerk</title>
+<meta name="claude:search" content="Raumwerk ist ein eigenes CAD-Programm im Aussehen von SchichtLohn (SL-Look). Man dreht ein 3D-Modell, blendet Teile aus, zieht es auseinander und schneidet es auf, und man zeichnet selbst: Skizzen, Grundkörper, Löcher, Rundungen, Aushöhlen. Ausgabe als STEP, STL und 3MF für den 3D-Druck, ähnlich wie Fusion oder SolidCraft. Als Beispiel ist das Reaktionsspiel Flitzefinger dabei.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<div id="app">
+  <main id="buehne" aria-label="3D-Ansicht">
+    <canvas id="bild"></canvas><canvas id="auflage"></canvas>
+    <div id="warte" role="status"><span id="ladelogo"><svg viewBox="0 0 48 48" class="lg " aria-hidden="true"><clipPath id="ll"><path d="M24 3.600 43 13.100 24 22.600 5 13.100Z"/><path d="M5 18.600 22.600 27.400V45L5 36.200Z"/><path d="M43 18.600 25.400 27.400V45L43 36.200Z"/></clipPath><g clip-path="url(#ll)" fill="currentColor"><rect y="4.2" width="48" height="2.4" style="--i:11"/><rect y="7.6" width="48" height="2.4" style="--i:10"/><rect y="11.0" width="48" height="2.4" style="--i:9"/><rect y="14.4" width="48" height="2.4" style="--i:8"/><rect y="17.8" width="48" height="2.4" style="--i:7"/><rect y="21.2" width="48" height="2.4" style="--i:6"/><rect y="24.6" width="48" height="2.4" style="--i:5"/><rect y="28.0" width="48" height="2.4" style="--i:4"/><rect y="31.4" width="48" height="2.4" style="--i:3"/><rect y="34.8" width="48" height="2.4" style="--i:2"/><rect y="38.2" width="48" height="2.4" style="--i:1"/><rect y="41.6" width="48" height="2.4" style="--i:0"/></g></svg></span><b>Raumwerk</b><span id="ladetext">Modell wird geladen</span></div>
+  </main>
+  <header id="kopf">
+    <span id="logo" aria-hidden="true"><svg viewBox="0 0 48 48" class="lg " aria-hidden="true"><clipPath id="lk"><path d="M24 3.600 43 13.100 24 22.600 5 13.100Z"/><path d="M5 18.600 22.600 27.400V45L5 36.200Z"/><path d="M43 18.600 25.400 27.400V45L43 36.200Z"/></clipPath><g clip-path="url(#lk)" fill="currentColor"><rect y="4.2" width="48" height="2.4" style="--i:11"/><rect y="7.6" width="48" height="2.4" style="--i:10"/><rect y="11.0" width="48" height="2.4" style="--i:9"/><rect y="14.4" width="48" height="2.4" style="--i:8"/><rect y="17.8" width="48" height="2.4" style="--i:7"/><rect y="21.2" width="48" height="2.4" style="--i:6"/><rect y="24.6" width="48" height="2.4" style="--i:5"/><rect y="28.0" width="48" height="2.4" style="--i:4"/><rect y="31.4" width="48" height="2.4" style="--i:3"/><rect y="34.8" width="48" height="2.4" style="--i:2"/><rect y="38.2" width="48" height="2.4" style="--i:1"/><rect y="41.6" width="48" height="2.4" style="--i:0"/></g></svg></span>
+    <div id="titel"><input id="name" aria-label="Name des Projekts" autocomplete="off" spellcheck="false" value="Raumwerk"><span id="kurz">Raumwerk</span></div>
+    <span id="stand" role="status"></span>
+    <button id="undo" class="rund" aria-label="Rückgängig"></button><button id="redo" class="rund" aria-label="Wiederholen"></button>
+    <claude-share></claude-share><nav id="projekt" aria-label="Projekt"><button data-m="oeffnen">Projekte</button><button data-m="rein">Laden</button><button data-m="raus" class="voll">Ausgeben</button></nav>
+    <button id="blattknopf" class="rund" aria-label="Teile und Verlauf"></button><button id="menue" class="rund" aria-label="Menü" aria-haspopup="dialog"></button>
+  </header>
+  <div id="wuerfel" aria-label="Blickrichtung"><div id="w3d"><button data-b="oben">Oben</button><button data-b="unten">Unten</button><button data-b="vorn">Vorn</button><button data-b="hinten">Hinten</button><button data-b="links">Links</button><button data-b="rechts">Rechts</button></div></div>
+  <div id="sicht" class="tafel" role="toolbar" aria-label="Ansicht"></div>
+  <aside id="blatt" aria-label="Teile und Verlauf">
+    <section id="teileblatt">
+      <div class="reiter"><div class="wahl" role="tablist"><button role="tab" id="rTeile" data-r="teile">Teile</button><button role="tab" id="rVerlauf" data-r="verlauf">Verlauf</button></div><button id="blattzu" class="rund" aria-label="Schließen"></button></div>
+      <div id="liste"></div>
+    </section>
+  </aside>
+  <dl id="zahlen" aria-label="Größe und Teile"></dl>
+  <div id="unten">
+    <section id="regler" class="tafel" hidden></section>
+    <section id="karte" hidden></section>
+    <nav id="werkzeuge" class="tafel" role="toolbar" aria-label="Werkzeuge"></nav>
+  </div>
+  <div id="meldung" role="status" hidden></div>
+</div>
+<dialog id="dlg"></dialog>
+<input id="datei" type="file" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>

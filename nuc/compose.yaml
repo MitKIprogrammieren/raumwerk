@@ -1,0 +1,28 @@
+# Stack „raumwerk“ – eigenes CAD-Programm mit 3D-Ansicht. Code im Repo MitKIprogrammieren/raumwerk.
+# Holt beim Start den Server und alle 10 Minuten den neuesten Stand der App. Ohne Internet läuft der letzte weiter.
+name: raumwerk
+services:
+  raumwerk:
+    image: python:3.12-alpine
+    command:
+      - sh
+      - -c
+      - |
+        wget -q -T 20 -O /tmp/s.py https://raw.githubusercontent.com/MitKIprogrammieren/raumwerk/main/server/server.py && grep -q Raumwerk /tmp/s.py && cp /tmp/s.py /daten/server.py
+        exec python3 -u /daten/server.py
+    ports:
+      - "8140:8140"
+    volumes:
+      - /opt/stacks/raumwerk/daten:/daten
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8140
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8140/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 90s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 256m
+    restart: unless-stopped
